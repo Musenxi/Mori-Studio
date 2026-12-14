@@ -27,6 +27,9 @@ export interface AssetInfo { path: string; folder: string; name: string; size: n
 export interface TrashItem { key: string; kind: 'post' | 'page' | 'asset' | 'emoji'; label: string; deletedAt: number; size: number; files: Array<[string, string]> }
 export interface GitInfo { isRepo: boolean; top?: string; nested?: boolean; branch?: string; remotes?: Array<{ name: string; url: string }>; changed?: number; last?: string }
 /** 防垃圾规则（存在评论服务里）：屏蔽词、IP 段、网址、昵称、邮箱 */
+/** 旧版评论服务没有 emails 字段 */
+const withEmails = (r: { spam: SpamRules }) => ({ spam: { ...r.spam, emails: r.spam.emails ?? [] } });
+
 /** 邮件提醒（存在评论服务里）。密码、Key 读回来是空的，has* 表示填过；保存时留空表示不改 */
 export interface MailSettings {
   provider: 'off' | 'smtp' | 'resend' | 'cloudflare';
@@ -162,8 +165,8 @@ export const api = {
 
   comments: (status?: string) => req<{ comments: CommentRow[] }>('GET', `/api/comments${status ? `?status=${status}` : ''}`),
   commentStats: () => req<{ pending: number; approved: number; hidden: number; spam: number }>('GET', '/api/comments/stats'),
-  commentSettings: () => req<{ spam: SpamRules }>('GET', '/api/comments/settings'),
-  setCommentSettings: (spam: SpamRules) => req<{ spam: SpamRules }>('PUT', '/api/comments/settings', { spam }),
+  commentSettings: () => req<{ spam: SpamRules }>('GET', '/api/comments/settings').then(withEmails),
+  setCommentSettings: (spam: SpamRules) => req<{ spam: SpamRules }>('PUT', '/api/comments/settings', { spam }).then(withEmails),
   commentMail: () => req<{ mail: MailSettings }>('GET', '/api/comments/mail'),
   setCommentMail: (mail: MailSettings) => req<{ mail: MailSettings }>('PUT', '/api/comments/mail', { mail }),
   testCommentMail: () => req<{ ok: boolean }>('POST', '/api/comments/mail/test'),
