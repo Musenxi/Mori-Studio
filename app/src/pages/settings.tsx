@@ -17,7 +17,7 @@ import { cn } from '@/lib/cn';
 import { autosaveSeconds, setAutosaveSeconds } from '@/lib/prefs';
 
 /** 防垃圾规则：每行一条，存在评论服务里 */
-const SPAM: Array<[keyof SpamRules, string]> = [['words', '屏蔽词'], ['ips', '屏蔽 IP'], ['urls', '屏蔽网址'], ['names', '屏蔽昵称']];
+const SPAM: Array<[keyof SpamRules, string]> = [['words', '屏蔽词'], ['ips', '屏蔽 IP'], ['urls', '屏蔽网址'], ['names', '屏蔽昵称'], ['emails', '屏蔽邮箱']];
 const spamText = (r: SpamRules) => Object.fromEntries(SPAM.map(([k]) => [k, r[k].join('\n')])) as Record<keyof SpamRules, string>;
 const spamLines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
 
@@ -227,7 +227,7 @@ export default function Settings() {
                 ? <p className="pt-2 text-destructive">{(spamQ.error as Error).message}</p>
                 : spam && SPAM.map(([k, label]) => (
                   <Field key={k} label={label}>
-                    <Textarea rows={3} spellCheck={false} value={spam[k]} onChange={(e) => setSpam({ ...spam, [k]: e.target.value })} placeholder={k === 'ips' ? '1.2.3.4\n1.2.3.*\n10.0.0.0/8' : undefined} />
+                    <Textarea rows={3} spellCheck={false} value={spam[k]} onChange={(e) => setSpam({ ...spam, [k]: e.target.value })} placeholder={k === 'ips' ? '1.2.3.4\n1.2.3.*\n10.0.0.0/8' : k === 'emails' ? 'a@example.com\n@example.com' : undefined} />
                   </Field>
                 ))}
             </>

@@ -26,7 +26,7 @@ export interface AssetInfo { path: string; folder: string; name: string; size: n
 /** 回收站里的一项：files 是 [回收站里的路径, 原路径]，都相对项目根目录 */
 export interface TrashItem { key: string; kind: 'post' | 'page' | 'asset' | 'emoji'; label: string; deletedAt: number; size: number; files: Array<[string, string]> }
 export interface GitInfo { isRepo: boolean; top?: string; nested?: boolean; branch?: string; remotes?: Array<{ name: string; url: string }>; changed?: number; last?: string }
-/** 防垃圾规则（存在评论服务里）：屏蔽词、IP 段、网址、昵称 */
+/** 防垃圾规则（存在评论服务里）：屏蔽词、IP 段、网址、昵称、邮箱 */
 /** 邮件提醒（存在评论服务里）。密码、Key 读回来是空的，has* 表示填过；保存时留空表示不改 */
 export interface MailSettings {
   provider: 'off' | 'smtp' | 'resend' | 'cloudflare';
@@ -41,7 +41,7 @@ export interface MailSettings {
 export interface ManagedPack { id: string; title: string; items: Array<{ name: string; key: string; file?: string; url?: string; size?: number }> }
 export interface EmojiPack { id: string; title: string; items: Array<{ name: string; key: string; url: string }> }
 
-export interface SpamRules { words: string[]; ips: string[]; urls: string[]; names: string[] }
+export interface SpamRules { words: string[]; ips: string[]; urls: string[]; names: string[]; emails: string[] }
 
 /** 评论服务的 /admin/info */
 export interface UpdateCheck {
